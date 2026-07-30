@@ -1,6 +1,7 @@
 import React from 'react';
 import { Sidebar } from '../components/Sidebar';
 import { Navbar } from '../components/Navbar';
+import { BottomNav } from '../components/BottomNav';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -17,10 +18,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         <Navbar />
         
         {/* Main Body */}
-        <main className="flex-1 p-6 md:p-8 overflow-y-auto max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 p-4 pb-24 md:p-8 overflow-y-auto max-w-[1600px] w-full mx-auto">
           {children}
         </main>
       </div>
+
+      {/* Bottom Navigation for Mobile */}
+      <BottomNav />
     </div>
   );
 };

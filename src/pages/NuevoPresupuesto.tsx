@@ -513,24 +513,26 @@ export const NuevoPresupuesto: React.FC<{ budgetId?: string }> = ({ budgetId }) 
                   </div>
 
                   {/* Item action buttons */}
-                  <div className="ml-11 flex items-center gap-1 pt-1 border-t border-slate-200/50 dark:border-slate-800/50">
-                    <button onClick={() => moveItem(item.id, 'up')} className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded" title="Subir">
-                      <ArrowUp size={13} />
-                    </button>
-                    <button onClick={() => moveItem(item.id, 'down')} className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded" title="Bajar">
-                      <ArrowDown size={13} />
-                    </button>
-                    <button onClick={() => duplicateItem(item.id)} className="p-1 text-slate-400 hover:text-primary hover:bg-primary/10 rounded" title="Duplicar">
-                      <Copy size={13} />
-                    </button>
-                    <button onClick={() => removeItem(item.id)} className="p-1 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded" title="Eliminar">
-                      <Trash2 size={13} />
-                    </button>
+                  <div className="ml-11 flex flex-col sm:flex-row sm:items-center gap-2 pt-1 border-t border-slate-200/50 dark:border-slate-800/50">
+                    <div className="flex items-center gap-1.5">
+                      <button onClick={() => moveItem(item.id, 'up')} className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded" title="Subir">
+                        <ArrowUp size={13} />
+                      </button>
+                      <button onClick={() => moveItem(item.id, 'down')} className="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded" title="Bajar">
+                        <ArrowDown size={13} />
+                      </button>
+                      <button onClick={() => duplicateItem(item.id)} className="p-1 text-slate-400 hover:text-primary hover:bg-primary/10 rounded" title="Duplicar">
+                        <Copy size={13} />
+                      </button>
+                      <button onClick={() => removeItem(item.id)} className="p-1 text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 rounded" title="Eliminar">
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
                     <input
                       value={item.notes}
                       placeholder="Nota/comentario del ítem (opcional)..."
                       onChange={(e) => updateItem(item.id, 'notes', e.target.value)}
-                      className="ml-2 flex-1 px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:outline-none text-slate-500 dark:text-slate-400 italic"
+                      className="w-full sm:flex-1 px-2 py-1 text-[11px] rounded border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:outline-none text-slate-500 dark:text-slate-400 italic"
                     />
                   </div>
                 </div>

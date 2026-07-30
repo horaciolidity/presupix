@@ -27,7 +27,7 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside 
-      className={`h-screen sticky top-0 bg-slate-900 text-slate-400 border-r border-slate-800 flex flex-col justify-between transition-all duration-300 z-30 ${
+      className={`hidden md:flex h-screen sticky top-0 bg-slate-900 text-slate-400 border-r border-slate-800 flex-col justify-between transition-all duration-300 z-30 ${
         collapsed ? 'w-16' : 'w-64'
       }`}
     >

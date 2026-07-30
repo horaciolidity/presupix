@@ -323,64 +323,117 @@ export const Catalogo: React.FC = () => {
               <p className="text-xs text-slate-400 mt-1">Crea tu primer artículo o impórtalo desde un archivo CSV.</p>
             </div>
           ) : (
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
-              <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse">
-                  <thead>
-                    <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/55 dark:bg-slate-950/20 text-xs font-semibold uppercase text-slate-500 tracking-wider">
-                      <th className="px-6 py-4">Código</th>
-                      <th className="px-6 py-4">Descripción</th>
-                      <th className="px-6 py-4">Categoría</th>
-                      <th className="px-6 py-4">Unidad</th>
-                      <th className="px-6 py-4 text-right">Costo Interno</th>
-                      <th className="px-6 py-4 text-right">Precio Unitario</th>
-                      <th className="px-6 py-4 text-right">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-150 dark:divide-slate-800 text-sm">
-                    {filteredCatalog.map((item) => (
-                      <tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors">
-                        <td className="px-6 py-4 font-mono font-bold text-xs text-slate-900 dark:text-white">
-                          {item.code}
-                        </td>
-                        <td className="px-6 py-4 font-medium text-slate-800 dark:text-slate-100">
-                          {item.description}
-                          {item.notes && <div className="text-[11px] text-slate-400 mt-0.5">{item.notes}</div>}
-                        </td>
-                        <td className="px-6 py-4">
-                          <span className="capitalize text-xs text-slate-600 dark:text-slate-400">
-                            {item.category.replace('_', ' ')}
-                          </span>
-                        </td>
-                        <td className="px-6 py-4 text-xs font-mono text-slate-500">{item.unit}</td>
-                        <td className="px-6 py-4 text-right font-mono text-xs text-slate-500">
-                          {company.currency} {item.cost.toLocaleString(company.language, { minimumFractionDigits: 2 })}
-                        </td>
-                        <td className="px-6 py-4 text-right font-mono font-semibold text-slate-950 dark:text-white">
-                          {company.currency} {item.unitPrice.toLocaleString(company.language, { minimumFractionDigits: 2 })}
-                        </td>
-                        <td className="px-6 py-4 text-right">
-                          <div className="flex justify-end gap-1.5">
-                            <button
-                              onClick={() => handleOpenEditCatalog(item)}
-                              className="p-1.5 text-slate-500 hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
-                            >
-                              <Edit2 size={14} />
-                            </button>
-                            <button
-                              onClick={() => handleDeleteCatalog(item.id, item.description)}
-                              className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors"
-                            >
-                              <Trash2 size={14} />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+        <div className="space-y-4 md:hidden">
+          {filteredCatalog.map((item) => (
+            <div key={item.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-col gap-3">
+              <div className="flex justify-between items-start">
+                <div>
+                  <span className="font-mono font-bold text-xs text-primary">{item.code}</span>
+                  <div className="font-semibold text-slate-900 dark:text-slate-100 text-sm mt-0.5">{item.description}</div>
+                  {item.notes && <div className="text-[11px] text-slate-400 mt-1">{item.notes}</div>}
+                </div>
+                <span className="capitalize text-[10px] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-400">
+                  {item.category.replace('_', ' ')}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 text-xs border-t border-slate-100 dark:border-slate-800/80 pt-3">
+                <div>
+                  <span className="text-slate-400 block text-[10px] uppercase">Unidad</span>
+                  <span className="font-medium text-slate-700 dark:text-slate-355">{item.unit}</span>
+                </div>
+                <div className="text-right">
+                  <span className="text-slate-400 block text-[10px] uppercase">Costo Interno</span>
+                  <span className="font-mono text-slate-650 dark:text-slate-400">
+                    {company.currency} {item.cost.toLocaleString(company.language, { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex justify-between items-center border-t border-slate-100 dark:border-slate-800/80 pt-3 mt-1">
+                <div>
+                  <span className="text-slate-400 block text-[10px] uppercase">Precio Unitario</span>
+                  <span className="font-mono font-bold text-slate-900 dark:text-white text-base">
+                    {company.currency} {item.unitPrice.toLocaleString(company.language, { minimumFractionDigits: 2 })}
+                  </span>
+                </div>
+                <div className="flex gap-1.5">
+                  <button
+                    onClick={() => handleOpenEditCatalog(item)}
+                    className="p-2 text-slate-500 hover:text-primary hover:bg-slate-150 dark:hover:bg-slate-800 rounded-lg transition-colors border border-slate-200 dark:border-slate-800"
+                  >
+                    <Edit2 size={15} />
+                  </button>
+                  <button
+                    onClick={() => handleDeleteCatalog(item.id, item.description)}
+                    className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors border border-slate-200 dark:border-slate-800"
+                  >
+                    <Trash2 size={15} />
+                  </button>
+                </div>
               </div>
             </div>
+          ))}
+        </div>
+
+        <div className="hidden md:block bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/55 dark:bg-slate-950/20 text-xs font-semibold uppercase text-slate-500 tracking-wider">
+                  <th className="px-6 py-4">Código</th>
+                  <th className="px-6 py-4">Descripción</th>
+                  <th className="px-6 py-4">Categoría</th>
+                  <th className="px-6 py-4">Unidad</th>
+                  <th className="px-6 py-4 text-right">Costo Interno</th>
+                  <th className="px-6 py-4 text-right">Precio Unitario</th>
+                  <th className="px-6 py-4 text-right">Acciones</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-150 dark:divide-slate-800 text-sm">
+                {filteredCatalog.map((item) => (
+                  <tr key={item.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/20 transition-colors">
+                    <td className="px-6 py-4 font-mono font-bold text-xs text-slate-900 dark:text-white">
+                      {item.code}
+                    </td>
+                    <td className="px-6 py-4 font-medium text-slate-800 dark:text-slate-100">
+                      {item.description}
+                      {item.notes && <div className="text-[11px] text-slate-400 mt-0.5">{item.notes}</div>}
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="capitalize text-xs text-slate-600 dark:text-slate-400">
+                        {item.category.replace('_', ' ')}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 text-xs font-mono text-slate-500">{item.unit}</td>
+                    <td className="px-6 py-4 text-right font-mono text-xs text-slate-500">
+                      {company.currency} {item.cost.toLocaleString(company.language, { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-6 py-4 text-right font-mono font-semibold text-slate-950 dark:text-white">
+                      {company.currency} {item.unitPrice.toLocaleString(company.language, { minimumFractionDigits: 2 })}
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <div className="flex justify-end gap-1.5">
+                        <button
+                          onClick={() => handleOpenEditCatalog(item)}
+                          className="p-1.5 text-slate-500 hover:text-primary hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors"
+                        >
+                          <Edit2 size={14} />
+                        </button>
+                        <button
+                          onClick={() => handleDeleteCatalog(item.id, item.description)}
+                          className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-500/10 rounded-lg transition-colors"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
           )}
 
           {/* Catalog Item Modal */}

@@ -52,7 +52,7 @@ export const Navbar: React.FC = () => {
             icon={<PlusCircle size={16} />}
             onClick={() => navigateTo('nuevo-presupuesto')}
           >
-            Nuevo Presupuesto
+            <span className="hidden sm:inline">Nuevo Presupuesto</span>
           </Button>
         )}
 
