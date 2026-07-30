@@ -1,6 +1,6 @@
 export type BudgetState = 'borrador' | 'pendiente' | 'enviado' | 'aprobado' | 'rechazado' | 'cancelado' | 'finalizado';
 
-export type CatalogCategory = 
+export type CatalogCategory =
   | 'productos'
   | 'servicios'
   | 'materiales'
@@ -101,6 +101,7 @@ export interface BudgetItem {
   discount: number; // percentage
   iva: number; // percentage
   subtotal: number;
+  notes: string;
   image?: string; // Optional product image
 }
 

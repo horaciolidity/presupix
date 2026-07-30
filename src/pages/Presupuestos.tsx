@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { useBudgetStore } from '../store/useBudgetStore';
-import { Budget, BudgetState } from '../types';
-import { Badge, Button, Card } from '../components/UI';
+import type { Budget, BudgetState } from '../types';
+import { Badge, Button } from '../components/UI';
 import {
-  Search, Filter, Plus, Edit2, Trash2, Copy, Eye,
-  FileDown, CheckCircle, XCircle, Clock, Archive,
-  Star, StarOff, ArrowLeft, FileText, ChevronDown
+  Search, Plus, Edit2, Trash2, Copy,
+  FileDown,
+  Star, FileText, ChevronDown
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { exportBudgetToPdf } from '../pdf/PdfGenerator';
@@ -173,7 +173,7 @@ export const Presupuestos: React.FC = () => {
                         {clientName}
                         {client?.company && <div className="text-[11px] text-slate-400">{client.company}</div>}
                       </td>
-                      <td className="px-5 py-3 text-slate-600 dark:text-slate-400 max-w-[160px] truncate">
+                      <td className="px-5 py-3 text-slate-600 dark:text-slate-400 max-w-40 truncate">
                         {b.project || '—'}
                       </td>
                       <td className="px-5 py-3 text-xs text-slate-500">
@@ -191,7 +191,7 @@ export const Presupuestos: React.FC = () => {
                             <ChevronDown size={12} className="text-slate-400" />
                           </button>
                           {showMenu === b.id + '_state' && (
-                            <div className="absolute top-full left-0 z-50 mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-1 min-w-[140px]">
+                            <div className="absolute top-full left-0 z-50 mt-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl py-1 min-w-35">
                               {stateOptions.slice(1).map(o => (
                                 <button
                                   key={o.value}

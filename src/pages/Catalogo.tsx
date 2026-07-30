@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useBudgetStore } from '../store/useBudgetStore';
-import { CatalogItem, CatalogCategory } from '../types';
-import { Button, Input, Select, Textarea, Modal, Card, Badge } from '../components/UI';
+import type { CatalogItem, CatalogCategory } from '../types';
+import { Button, Input, Select, Textarea, Modal, Card } from '../components/UI';
 import { 
   Plus, 
   Search, 
@@ -12,8 +12,7 @@ import {
   Layers, 
   Sparkles,
   Download,
-  Upload,
-  Coins
+  Upload
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 

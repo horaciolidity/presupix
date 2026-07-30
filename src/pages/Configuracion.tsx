@@ -3,7 +3,7 @@ import { useBudgetStore } from '../store/useBudgetStore';
 import { Button, Input, Select, Textarea, Card } from '../components/UI';
 import {
   Building2, Palette, Globe, FileText, Shield, Download, Upload,
-  Trash2, Save, RefreshCw, Image, CheckCircle2
+  Trash2, Save, RefreshCw, Image
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -156,7 +156,7 @@ export const Configuracion: React.FC = () => {
 
       <div className="flex flex-col md:flex-row gap-6">
         {/* Sidebar Nav */}
-        <div className="w-full md:w-52 flex-shrink-0">
+        <div className="w-full md:w-52 shrink-0">
           <Card className="border-slate-200 dark:border-slate-800 p-3 space-y-1">
             {SECTIONS.map(s => <SectionLink key={s.id} id={s.id} label={s.label} Icon={s.icon} />)}
           </Card>

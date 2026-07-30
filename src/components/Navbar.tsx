@@ -1,6 +1,6 @@
 import React from 'react';
 import { useBudgetStore } from '../store/useBudgetStore';
-import { PlusCircle, Search, HelpCircle, User } from 'lucide-react';
+import { PlusCircle, Search, User } from 'lucide-react';
 import { Button } from './UI';
 
 export const Navbar: React.FC = () => {

@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import { Budget, Company, Watermark } from '../types';
+import type { Budget, Company, Watermark } from '../types';
 
 interface PdfOptions {
   paperSize: 'a4' | 'letter';

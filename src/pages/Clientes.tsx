@@ -1,17 +1,15 @@
 import React, { useState, useMemo } from 'react';
 import { useBudgetStore } from '../store/useBudgetStore';
-import { Client } from '../types';
+import type { Client } from '../types';
 import { Button, Input, Select, Textarea, Modal, Card, Badge } from '../components/UI';
 import { 
   Plus, 
   Search, 
   Edit2, 
   Trash2, 
-  UserPlus, 
   Phone, 
   Mail, 
   Building2, 
-  ChevronRight,
   Filter,
   Users
 } from 'lucide-react';

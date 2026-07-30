@@ -1,11 +1,11 @@
 import React, { useState, useCallback } from 'react';
 import { useBudgetStore } from '../store/useBudgetStore';
-import { Budget, BudgetItem } from '../types';
-import { Button, Input, Select, Textarea, Card, Badge, Modal } from '../components/UI';
+import type { Budget, BudgetItem } from '../types';
+import { Button, Input, Select, Textarea, Card, Modal } from '../components/UI';
 import { 
-  Plus, Trash2, Copy, ArrowUp, ArrowDown, ChevronDown, 
+  Plus, Trash2, Copy, ArrowUp, ArrowDown, 
   Save, FileDown, Eye, CheckCircle2, ArrowLeft, Calculator,
-  X, Search
+  X
 } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import toast from 'react-hot-toast';
@@ -20,16 +20,6 @@ const statusOptions = [
   { value: 'cancelado', label: 'Cancelado' },
   { value: 'finalizado', label: 'Finalizado' },
 ];
-
-const stateColors: Record<string, string> = {
-  borrador: 'text-slate-500',
-  pendiente: 'text-amber-500',
-  enviado: 'text-blue-500',
-  aprobado: 'text-emerald-500',
-  rechazado: 'text-rose-500',
-  cancelado: 'text-slate-400',
-  finalizado: 'text-purple-500',
-};
 
 const emptyItem = (): BudgetItem => ({
   id: uuidv4(),
@@ -55,7 +45,6 @@ function recalcTotals(
   items: BudgetItem[],
   discountGlobal: number,
   recargoGlobal: number,
-  defaultTax: number,
   percepciones: number,
   retenciones: number
 ) {
@@ -141,7 +130,6 @@ export const NuevoPresupuesto: React.FC<{ budgetId?: string }> = ({ budgetId }) 
     };
   });
 
-  const [activeSection, setActiveSection] = useState<'items' | 'totals' | 'notes'>('items');
   const [showPreview, setShowPreview] = useState(false);
   const [previewHtml, setPreviewHtml] = useState('');
   const [saving, setSaving] = useState(false);
@@ -152,8 +140,8 @@ export const NuevoPresupuesto: React.FC<{ budgetId?: string }> = ({ budgetId }) 
 
   // Calculate totals in real-time
   const calcTotals = useCallback((items: BudgetItem[], discGlobal: number, recargo: number, perc: number, ret: number) => {
-    return recalcTotals(items, discGlobal, recargo, company.defaultTaxPercent, perc, ret);
-  }, [company.defaultTaxPercent]);
+    return recalcTotals(items, discGlobal, recargo, perc, ret);
+  }, []);
 
   const updateItem = (id: string, field: keyof BudgetItem, value: any) => {
     setForm(prev => {
@@ -340,7 +328,7 @@ export const NuevoPresupuesto: React.FC<{ budgetId?: string }> = ({ budgetId }) 
   const selectedClient = clients.find(c => c.id === form.clientId);
 
   return (
-    <div className="space-y-6 max-w-[1200px]">
+    <div className="space-y-6 max-w-300">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -417,7 +405,7 @@ export const NuevoPresupuesto: React.FC<{ budgetId?: string }> = ({ budgetId }) 
                 <div key={item.id} className="bg-slate-50 dark:bg-slate-950/40 border border-slate-200 dark:border-slate-800 rounded-xl p-4 space-y-3">
                   {/* Item top row: code + description */}
                   <div className="flex gap-3 items-start">
-                    <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                       {idx + 1}
                     </div>
                     <div className="flex-1 grid grid-cols-1 md:grid-cols-4 gap-3">

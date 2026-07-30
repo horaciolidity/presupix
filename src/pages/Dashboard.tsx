@@ -1,13 +1,13 @@
 import React, { useMemo } from 'react';
 import { useBudgetStore } from '../store/useBudgetStore';
-import { Card, Badge } from '../components/UI';
+import { Badge } from '../components/UI';
 import {
-  TrendingUp, FileText, CheckCircle2, Clock, XCircle, DollarSign,
-  Users, ArrowUpRight, ArrowDownRight, Star, Calendar
+  FileText, CheckCircle2, Clock, XCircle, DollarSign,
+  Users, ArrowUpRight, ArrowDownRight
 } from 'lucide-react';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  PieChart, Pie, Cell, LineChart, Line, CartesianGrid, Legend
+  PieChart, Pie, Cell, CartesianGrid
 } from 'recharts';
 
 const COLORS = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6'];
@@ -123,7 +123,7 @@ export const Dashboard: React.FC = () => {
           {subtitle && <p className="text-xs text-slate-400 mt-1.5">{subtitle}</p>}
         </div>
         <div
-          className="h-10 w-10 rounded-xl flex items-center justify-center flex-shrink-0"
+          className="h-10 w-10 rounded-xl flex items-center justify-center shrink-0"
           style={{ backgroundColor: accent + '18', color: accent }}
         >
           {icon}
@@ -141,7 +141,7 @@ export const Dashboard: React.FC = () => {
   return (
     <div className="space-y-8">
       {/* Welcome Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-2xl p-6 flex items-center justify-between border border-slate-700 shadow-lg">
+      <div className="bg-linear-to-r from-slate-900 via-slate-800 to-slate-900 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 rounded-2xl p-6 flex items-center justify-between border border-slate-700 shadow-lg">
         <div>
           <h2 className="text-xl font-bold text-white mb-1">
             ¡Bienvenido, <span style={{ color: company.primaryColor }}>{company.name}</span>!
@@ -216,7 +216,7 @@ export const Dashboard: React.FC = () => {
                 <XAxis dataKey="name" tick={{ fontSize: 11 }} className="text-slate-500" />
                 <YAxis tick={{ fontSize: 10 }} width={60} tickFormatter={(v) => `${company.currency}${(v / 1000).toFixed(0)}k`} />
                 <Tooltip
-                  formatter={(value: number) => [`${company.currency} ${value.toLocaleString('es-AR')}`, 'Total']}
+                  formatter={(value: any) => [`${company.currency} ${Number(value).toLocaleString('es-AR')}`, 'Total']}
                   contentStyle={{ borderRadius: 8, fontSize: 12, backgroundColor: '#1e293b', border: '1px solid #334155', color: '#f1f5f9' }}
                 />
                 <Bar dataKey="total" name="Total" fill={company.primaryColor} radius={[4, 4, 0, 0]} />
@@ -243,7 +243,7 @@ export const Dashboard: React.FC = () => {
                     ))}
                   </Pie>
                   <Tooltip
-                    formatter={(value: number) => [value, 'presupuestos']}
+                    formatter={(value: any) => [Number(value), 'presupuestos']}
                     contentStyle={{ borderRadius: 8, fontSize: 12, backgroundColor: '#1e293b', border: '1px solid #334155', color: '#f1f5f9' }}
                   />
                 </PieChart>
@@ -294,7 +294,7 @@ export const Dashboard: React.FC = () => {
                     onClick={() => navigateTo('ver-presupuesto', { budgetId: b.id })}
                     className="px-5 py-3.5 flex items-center gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer transition-colors"
                   >
-                    <div className="h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
+                    <div className="h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0"
                       style={{ backgroundColor: company.primaryColor }}>
                       <FileText size={14} />
                     </div>
@@ -302,7 +302,7 @@ export const Dashboard: React.FC = () => {
                       <div className="text-xs font-bold font-mono text-slate-900 dark:text-white">{b.number}</div>
                       <div className="text-xs text-slate-500 truncate">{clientName} · {b.project || 'Sin proyecto'}</div>
                     </div>
-                    <div className="flex items-center gap-3 flex-shrink-0">
+                    <div className="flex items-center gap-3 shrink-0">
                       <span className="text-sm font-bold font-mono text-slate-900 dark:text-white">
                         {company.currency} {b.total.toLocaleString('es-AR', { minimumFractionDigits: 0 })}
                       </span>
@@ -328,7 +328,7 @@ export const Dashboard: React.FC = () => {
             <div className="divide-y divide-slate-100 dark:divide-slate-800">
               {topClients.map((c, idx) => (
                 <div key={c.name} className="px-5 py-3.5 flex items-center gap-3">
-                  <div className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-white flex-shrink-0"
+                  <div className="h-8 w-8 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0"
                     style={{ backgroundColor: COLORS[idx % COLORS.length] + 'cc' }}>
                     {c.name.charAt(0).toUpperCase()}
                   </div>
