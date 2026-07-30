@@ -140,7 +140,8 @@ export const Presupuestos: React.FC = () => {
           <p className="text-slate-500 font-medium">No hay presupuestos que coincidan con tu búsqueda</p>
         </div>
       ) : (
-        <div className="space-y-4 md:hidden">
+        <>
+          <div className="space-y-4 md:hidden">
           {filtered.map((b) => {
             const client = clients.find(c => c.id === b.clientId);
             const clientName = client ? `${client.name} ${client.lastName}` : '—';
@@ -333,6 +334,7 @@ export const Presupuestos: React.FC = () => {
             </table>
           </div>
         </div>
+        </>
       )}
     </div>
   );

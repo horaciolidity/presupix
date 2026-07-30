@@ -323,7 +323,8 @@ export const Catalogo: React.FC = () => {
               <p className="text-xs text-slate-400 mt-1">Crea tu primer artículo o impórtalo desde un archivo CSV.</p>
             </div>
           ) : (
-        <div className="space-y-4 md:hidden">
+        <>
+          <div className="space-y-4 md:hidden">
           {filteredCatalog.map((item) => (
             <div key={item.id} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4 shadow-sm flex flex-col gap-3">
               <div className="flex justify-between items-start">
@@ -434,6 +435,7 @@ export const Catalogo: React.FC = () => {
             </table>
           </div>
         </div>
+        </>
           )}
 
           {/* Catalog Item Modal */}
