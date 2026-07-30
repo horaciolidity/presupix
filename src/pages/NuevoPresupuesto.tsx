@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useMemo } from 'react';
 import { useBudgetStore } from '../store/useBudgetStore';
 import type { Budget, BudgetItem } from '../types';
 import { Button, Input, Select, Textarea, Card, Modal } from '../components/UI';
@@ -137,6 +137,54 @@ export const NuevoPresupuesto: React.FC<{ budgetId?: string }> = ({ budgetId }) 
   const [showCatalogSearch, setShowCatalogSearch] = useState<string | null>(null);
   const [templateName, setTemplateName] = useState('');
   const [showTemplateModal, setShowTemplateModal] = useState(false);
+
+  // Dimension Calculator state
+  const [calcItemId, setCalcItemId] = useState<string | null>(null);
+  const [calcType, setCalcType] = useState<'area' | 'volumen' | 'lineal' | 'multiplicador'>('area');
+  const [calcWidth, setCalcWidth] = useState(0);
+  const [calcHeight, setCalcHeight] = useState(0);
+  const [calcDepth, setCalcDepth] = useState(0);
+  const [calcCount, setCalcCount] = useState(1);
+  const [calcMultiplier, setCalcMultiplier] = useState(1);
+  const [calcWaste, setCalcWaste] = useState(0);
+
+  const calcResult = useMemo(() => {
+    let base = 0;
+    switch (calcType) {
+      case 'area':
+        base = calcWidth * calcHeight * calcCount;
+        break;
+      case 'volumen':
+        base = calcWidth * calcHeight * calcDepth * calcCount;
+        break;
+      case 'lineal':
+        base = calcWidth * calcCount;
+        break;
+      case 'multiplicador':
+        base = calcWidth * calcMultiplier * calcCount;
+        break;
+    }
+    return base * (1 + calcWaste / 100);
+  }, [calcType, calcWidth, calcHeight, calcDepth, calcCount, calcMultiplier, calcWaste]);
+
+  const openCalculator = (itemId: string) => {
+    setCalcItemId(itemId);
+    setCalcType('area');
+    setCalcWidth(0);
+    setCalcHeight(0);
+    setCalcDepth(0);
+    setCalcCount(1);
+    setCalcMultiplier(1);
+    setCalcWaste(0);
+  };
+
+  const applyCalculator = () => {
+    if (calcItemId && calcResult > 0) {
+      updateItem(calcItemId, 'quantity', parseFloat(calcResult.toFixed(4)));
+      setCalcItemId(null);
+      toast.success(`Cantidad actualizada: ${calcResult.toFixed(4)}`);
+    }
+  };
 
   // Calculate totals in real-time
   const calcTotals = useCallback((items: BudgetItem[], discGlobal: number, recargo: number, perc: number, ret: number) => {
@@ -465,11 +513,21 @@ export const NuevoPresupuesto: React.FC<{ budgetId?: string }> = ({ budgetId }) 
                   <div className="ml-11 grid grid-cols-2 md:grid-cols-6 gap-3">
                     <div>
                       <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Cantidad</label>
-                      <input
-                        type="number" step="0.01" value={item.quantity}
-                        onChange={(e) => updateItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
-                        className="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:outline-none focus:ring-1 focus:ring-primary/30 text-right font-mono"
-                      />
+                      <div className="flex gap-1">
+                        <input
+                          type="number" step="0.01" value={item.quantity}
+                          onChange={(e) => updateItem(item.id, 'quantity', parseFloat(e.target.value) || 0)}
+                          className="w-full px-2 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:outline-none focus:ring-1 focus:ring-primary/30 text-right font-mono"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => openCalculator(item.id)}
+                          className="p-1.5 text-slate-400 hover:text-primary hover:bg-primary/10 rounded-lg transition-colors border border-slate-200 dark:border-slate-800 shrink-0"
+                          title="Calculador de dimensiones (m², m³, lineal)"
+                        >
+                          <Calculator size={14} />
+                        </button>
+                      </div>
                     </div>
                     <div>
                       <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Unidad</label>
@@ -713,6 +771,142 @@ export const NuevoPresupuesto: React.FC<{ budgetId?: string }> = ({ budgetId }) 
             value={templateName}
             onChange={(e) => setTemplateName(e.target.value)}
           />
+        </div>
+      </Modal>
+
+      {/* Dimension Calculator Modal */}
+      <Modal
+        isOpen={calcItemId !== null}
+        onClose={() => setCalcItemId(null)}
+        title="Calculador de Dimensiones"
+        size="md"
+        footer={
+          <>
+            <Button variant="outline" size="sm" onClick={() => setCalcItemId(null)}>Cancelar</Button>
+            <Button variant="primary" size="sm" icon={<Calculator size={14} />} onClick={applyCalculator} disabled={calcResult <= 0}>
+              Aplicar ({calcResult.toFixed(4)})
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-5">
+          {/* Calculation Type Selector */}
+          <div>
+            <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-2">Tipo de Cálculo</label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              {[
+                { value: 'area' as const, label: 'Área (m²)', emoji: '📐' },
+                { value: 'volumen' as const, label: 'Volumen (m³)', emoji: '📦' },
+                { value: 'lineal' as const, label: 'Lineal (m)', emoji: '📏' },
+                { value: 'multiplicador' as const, label: 'Multiplicador', emoji: '✖️' },
+              ].map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => setCalcType(opt.value)}
+                  className={`p-2.5 rounded-xl border text-xs font-medium text-center transition-all ${
+                    calcType === opt.value
+                      ? 'bg-primary/10 border-primary text-primary ring-1 ring-primary/30 scale-[1.02]'
+                      : 'border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  <div className="text-lg mb-0.5">{opt.emoji}</div>
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Dimension Inputs */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                {calcType === 'lineal' ? 'Largo (m)' : calcType === 'multiplicador' ? 'Medida Base' : 'Ancho (m)'}
+              </label>
+              <input
+                type="number" step="0.01" value={calcWidth || ''}
+                onChange={(e) => setCalcWidth(parseFloat(e.target.value) || 0)}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:outline-none focus:ring-1 focus:ring-primary/30 text-right font-mono"
+                placeholder="0.00"
+              />
+            </div>
+
+            {(calcType === 'area' || calcType === 'volumen') && (
+              <div>
+                <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">
+                  {calcType === 'area' ? 'Alto/Largo (m)' : 'Alto (m)'}
+                </label>
+                <input
+                  type="number" step="0.01" value={calcHeight || ''}
+                  onChange={(e) => setCalcHeight(parseFloat(e.target.value) || 0)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:outline-none focus:ring-1 focus:ring-primary/30 text-right font-mono"
+                  placeholder="0.00"
+                />
+              </div>
+            )}
+
+            {calcType === 'volumen' && (
+              <div>
+                <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Profundidad (m)</label>
+                <input
+                  type="number" step="0.01" value={calcDepth || ''}
+                  onChange={(e) => setCalcDepth(parseFloat(e.target.value) || 0)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:outline-none focus:ring-1 focus:ring-primary/30 text-right font-mono"
+                  placeholder="0.00"
+                />
+              </div>
+            )}
+
+            {calcType === 'multiplicador' && (
+              <div>
+                <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Factor / Escala</label>
+                <input
+                  type="number" step="0.01" value={calcMultiplier || ''}
+                  onChange={(e) => setCalcMultiplier(parseFloat(e.target.value) || 0)}
+                  className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:outline-none focus:ring-1 focus:ring-primary/30 text-right font-mono"
+                  placeholder="1.00"
+                />
+              </div>
+            )}
+
+            <div>
+              <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Piezas / Repeticiones</label>
+              <input
+                type="number" step="1" min="1" value={calcCount || ''}
+                onChange={(e) => setCalcCount(parseInt(e.target.value) || 1)}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:outline-none focus:ring-1 focus:ring-primary/30 text-right font-mono"
+                placeholder="1"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1">Desperdicio / Merma %</label>
+              <input
+                type="number" step="0.5" min="0" value={calcWaste || ''}
+                onChange={(e) => setCalcWaste(parseFloat(e.target.value) || 0)}
+                className="w-full px-3 py-2 text-sm rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 focus:outline-none focus:ring-1 focus:ring-primary/30 text-right font-mono"
+                placeholder="0"
+              />
+            </div>
+          </div>
+
+          {/* Result Preview */}
+          <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Resultado</div>
+                <div className="text-sm text-slate-500 mt-1">
+                  {calcType === 'area' && `${calcWidth} × ${calcHeight} × ${calcCount} pza`}
+                  {calcType === 'volumen' && `${calcWidth} × ${calcHeight} × ${calcDepth} × ${calcCount} pza`}
+                  {calcType === 'lineal' && `${calcWidth} m × ${calcCount} pza`}
+                  {calcType === 'multiplicador' && `${calcWidth} × ${calcMultiplier} × ${calcCount} pza`}
+                  {calcWaste > 0 && ` + ${calcWaste}% merma`}
+                </div>
+              </div>
+              <div className="text-2xl font-bold font-mono text-primary">
+                {calcResult.toFixed(4)}
+              </div>
+            </div>
+          </div>
         </div>
       </Modal>
     </div>

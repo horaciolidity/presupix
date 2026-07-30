@@ -37,7 +37,7 @@ export const Sidebar: React.FC = () => {
           {!collapsed && (
             <div className="flex items-center gap-2 font-semibold text-white tracking-wider">
               <ShieldCheck className="h-6 w-6 text-primary" />
-              <span className="truncate max-w-[150px]">{company.name}</span>
+              <span className="truncate max-w-37.5">{company.name}</span>
             </div>
           )}
           {collapsed && (
